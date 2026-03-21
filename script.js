@@ -300,15 +300,6 @@ function nextQuestion() {
     // Save selections for this question
     userAnswers[currentQuestionIndex] = currentSelections;
 
-    // Track Question Answer
-    const currentQuestion = quizData[currentQuestionIndex];
-    trackEvent('question_answered', {
-        question_id: currentQuestionIndex + 1,
-        question_text: currentQuestion.question,
-        selected_options: currentSelections.map(s => s.text).join(', '),
-        selected_archetypes: currentSelections.flatMap(s => s.types).join(', ')
-    });
-
     currentQuestionIndex++;
 
     // Smart Lazy Preload: Start downloading images after user completes the first question
@@ -433,12 +424,6 @@ async function showResult() {
     finalResult.classList.remove("hidden");
     topShareBtn.classList.remove("hidden");
 
-    // Track Quiz Completion
-    trackEvent('quiz_complete', {
-        result_archetype: resultType,
-        result_title: result.title,
-        character_name: character.name
-    });
 }
 
 function delay(ms) {
@@ -460,9 +445,6 @@ topShareBtn.addEventListener("click", async () => {
     const title = description.split('\n')[0];
     const shareText = `I got "${title}"! 💘\nFind your archetype here:`;
     const url = window.location.href;
-
-    // Track Share Click
-    trackEvent('share_result', { method: navigator.share ? 'native_share' : 'clipboard_copy' });
 
     if (navigator.share) {
         try {
@@ -500,14 +482,7 @@ window.addEventListener("click", (event) => {
 // Initialize
 loadQuestion();
 
-// Analytics Helper
-function trackEvent(eventName, params = {}) {
-    if (typeof gtag !== 'undefined') {
-        gtag('event', eventName, params);
-    } else {
-        console.log('Analytics Event:', eventName, params);
-    }
-}
+
 
 
 
